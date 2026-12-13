@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Meu Curso IFSC</title>
+<meta name="claude:search" content="Painel para estudantes do IFSC acompanharem as disciplinas do curso. Permite importar o PPC em PDF ou texto, ver cargas horárias e pré-requisitos, marcar matérias concluídas e registrar horas complementares a partir de certificados. Parecido com um controle de histórico acadêmico.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f8f7;--card:#fff;--tx:#17211c;--mut:#5b6b63;--bd:#dbe3df;--pri:#1f9d55;--pri2:#e6f5ec;--warn:#b7791f;--warn2:#fdf3dc;--lock:#8a949e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1512;--card:#18211c;--tx:#e8efeb;--mut:#9fb0a7;--bd:#2a3731;--pri:#3ecf7b;--pri2:#16301f;--warn:#e8b04a;--warn2:#33290f;--lock:#74808a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1512;--card:#18211c;--tx:#e8efeb;--mut:#9fb0a7;--bd:#2a3731;--pri:#3ecf7b;--pri2:#16301f;--warn:#e8b04a;--warn2:#33290f;--lock:#74808a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:920px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px}h2{font-size:17px;margin:0 0 10px}
+.sub{color:var(--mut);margin:0 0 14px}
+.tabs{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}
+.tabs button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:999px;cursor:pointer;font:inherit}
+.tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--pri)}
+.big{font-size:24px;font-weight:700}
+.muted{color:var(--mut);font-size:13px}
+button.b,label.b{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit;display:inline-block}
+button.g{background:transparent;color:var(--mut);border:1px solid var(--bd);border-radius:8px;padding:5px 10px;cursor:pointer;font:inherit}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;max-width:100%}
+textarea{width:100%;min-height:110px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.disc{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--card)}
+.disc.ok{background:var(--pri2);border-color:var(--pri)}
+.disc.lock{opacity:.7}
+.disc .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--bd);color:var(--mut)}
+.tag.w{background:var(--warn2);color:var(--warn)}
+.tag.p{background:var(--pri2);color:var(--pri)}
+.hide{display:none}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:left}
+.wk{display:grid;grid-template-columns:44px repeat(6,1fr);min-width:620px;font-size:12px}
+.wk .dh{text-align:center;font-weight:600;padding:6px 0;border-bottom:1px solid var(--bd)}
+.wk .db{position:relative;border-left:1px solid var(--bd)}
+.wk .hl{position:absolute;right:4px;color:var(--mut);font-size:11px;transform:translateY(-7px)}
+.blk{position:absolute;left:2px;right:2px;border-radius:6px;padding:3px 5px;color:#fff;overflow:hidden;font-size:11px;line-height:1.25}
+.blk.opt{opacity:.5;border:1px dashed #fff}
+.blk.cf{outline:2px solid #e53e3e;outline-offset:-2px}
+.warn{background:var(--warn2);color:var(--warn);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.tabin .ic{display:none}
+body.side #tabs .tabin{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 12px);flex-direction:column;flex-wrap:nowrap;width:164px;margin:0;gap:4px;z-index:30;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:10px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+body.side .tabin button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;border-radius:10px;font-size:14px;padding:10px 12px;text-align:left;white-space:nowrap}
+body.side .tabin button:hover{background:var(--pri2)}
+body.side .tabin button.on{background:var(--pri);color:#fff}
+body.side .tabin .ic{display:inline-block;width:20px;text-align:center;font-size:16px}
+body.side .tabin .muted{display:none}
+@media (max-width:1100px){body.side main{padding-left:184px}}
+@media (max-width:640px){body.side #tabs .tabin{width:52px;padding:6px;left:4px}body.side .tabin button{font-size:0;gap:0;padding:10px 0;justify-content:center}body.side .tabin .ic{font-size:20px;width:auto}body.side main{padding-left:64px}}
+.stk{position:sticky;top:0;z-index:10;background:var(--bg);padding:6px 0}
+.fm{margin-top:6px;padding:6px 8px;border-radius:8px;background:var(--pri2)}
+</style>
+</head>
+<body>
+<main>
+<h1>Meu Curso · IFSC</h1>
+<p class="sub">Acompanhe disciplinas, pré-requisitos e horas complementares. Cada conta tem seus dados separados.</p>
+<div id="tabs"></div>
+<div id="view"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script>
+const KEY='ifsc-controle-v1',AKEY='ifsc-contas-v1',SKEY='ifsc-sessao-v1',LKEY='ifsc-legado-usado';
+const DEF=()=>({cursos:[],comp:[],ext:[],turmas:[],prog:{tcc:0,estagio:0},cargas:{total:4060,aulas:3620,ext:410,tcc:120,estagio:160,comp:20,ead:0},nome:''});
+const lsGet=(k,st)=>{try{return JSON.parse((st||localStorage).getItem(k))}catch(e){return null}};
+const lsSet=(k,v,st)=>{try{(st||localStorage).setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const lsDel=(k,st)=>{try{(st||localStorage).removeItem(k)}catch(e){}};
+function normS(o){
+  const d=DEF(),s=Object.assign(d,o||{});
+  s.cargas=Object.assign(DEF().cargas,(o||{}).cargas);s.prog=Object.assign({tcc:0,estagio:0},(o||{}).prog);
+  ['cursos','comp','ext','turmas'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});
+  const mv=s.comp.filter(c=>c.tipo==='Extensão');if(mv.length){s.ext=s.ext.concat(mv);s.comp=s.comp.filter(c=>c.tipo!=='Extensão')}
+  return s;
+}
+let S=DEF(),user=null;
+const save=()=>{if(user)lsSet(KEY+':'+user,S)};
+function loadUser(email,legacy){let d=lsGet(KEY+':'+email);if(!d&&legacy)d=lsGet(KEY);S=normS(d);user=email;save()}
+const b64=u=>btoa(String.fromCharCode(...u)),unb=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function hashPw(pw,salt){
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:150000},k,256));
+}
+let tab='painel',draft=[],certDraft={desc:'',horas:'',tipo:'Complementar'};
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+const uid=()=>Math.random().toString(36).slice(2,9);
+const TABS=[['painel','Painel'],['disc','Disciplinas'],['comp','Complementares'],['ext','Extensão'],['grade','Grade horária'],['ppc','Importar PPC'],['conta','Conta']];
+
+function done(c){return c.status==='concluida'}
+function prereqOk(c){
+  if(!c.prereq||!c.prereq.length)return {ok:true,miss:[]};
+  const miss=c.prereq.filter(p=>{const n=norm(p);return !S.cursos.some(x=>done(x)&&(norm(x.nome)===n||norm(x.nome).includes(n)||(x.cod&&norm(x.cod)===n)))});
+  return {ok:!miss.length,miss};
+}
+function totals(){
+  const obr=S.cursos.filter(c=>c.obrig!==false);
+  const tot=obr.reduce((a,c)=>a+c.ch,0),ok=obr.filter(done).reduce((a,c)=>a+c.ch,0);
+  const comp=S.comp.reduce((a,c)=>a+c.horas,0);
+  const extDisc=S.cursos.filter(done).reduce((a,c)=>a+(c.ext||0),0),extAct=S.ext.reduce((a,c)=>a+c.horas,0);
+  const ead=obr.filter(done).reduce((a,c)=>a+(c.ead||0),0);
+  return {tot,ok,comp,extDisc,extAct,extTotal:extDisc+extAct,ead,n:obr.length,nOk:obr.filter(done).length};
+}
+const pct=(a,b)=>b?Math.min(100,Math.round(a/b*100)):0;
+const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
+
+const IC={painel:'📊',disc:'📚',comp:'🏅',ext:'🤝',grade:'🗓️',ppc:'📄',conta:'👤'};
+function render(){
+  if(!user){$('#tabs').innerHTML='';$('#view').innerHTML=vAuth();return}
+  $('#tabs').innerHTML='<div class="tabs tabin">'+TABS.map(([k,l])=>`<button class="${tab===k?'on':''}" title="${l}" onclick="go('${k}')"><span class="ic">${IC[k]}</span>${l}</button>`).join('')+`<span class="muted" style="margin-left:auto;align-self:center">${esc(user)}</span></div>`;
+  $('#view').innerHTML=({painel:vPainel,disc:vDisc,comp:()=>vAct('comp'),ext:()=>vAct('ext'),grade:vGrade,conta:vConta,ppc:vPpc})[tab]();
+}
+window.go=k=>{tab=k;certDraft.dest='';render()};
+
+function vPainel(){
+  const t=totals(),C=S.cargas,P=S.prog;
+  const geral=t.ok+t.extAct+t.comp+P.tcc+P.estagio;
+  const card=(tt,a,b,ex='')=>`<div class="card"><div class="muted">${tt}</div><div class="big">${a}h / ${b}h</div>${bar(pct(a,b))}<div class="muted">${pct(a,b)}%${ex}</div></div>`;
+  const inp=(k,l)=>`<div class="card"><div class="muted">${l}</div><div class="big">${P[k]}h / ${C[k]}h</div>${bar(pct(P[k],C[k]))}<div class="row"><span class="muted">Horas realizadas</span><input type="number" value="${P[k]}" style="width:80px" onchange="S.prog.${k}=+this.value||0;save();render()"></div></div>`;
+  const prox=S.cursos.filter(c=>!done(c)&&prereqOk(c).ok).slice(0,6);
+  const labels=[['total','Carga horária total'],['aulas','Aulas'],['ext','Atividades de extensão'],['tcc','TCC'],['estagio','Estágio'],['comp','Atividades complementares'],['ead','EaD']];
+  return (S.cursos.length?'':`<div class="card"><h2>Bem-vindo!</h2><p>Para começar, importe o PPC do seu curso ou adicione disciplinas manualmente.</p><button class="b" onclick="go('ppc')">Importar PPC</button></div>`)+
+  card('Carga horária total',geral,C.total,' · aulas concluídas + extensão avulsa + complementares + TCC + estágio')+
+  `<div class="grid">`+card('Aulas (disciplinas obrigatórias)',t.ok,C.aulas,` · ${t.nOk}/${t.n} disciplinas`)+
+  card('Atividades de extensão',t.extTotal,C.ext,` · ${t.extDisc}h em disciplinas + ${t.extAct}h avulsas`)+
+  card('Atividades complementares',t.comp,C.comp)+inp('tcc','TCC')+inp('estagio','Estágio')+(C.ead>0||t.ead>0?card('EaD',t.ead,C.ead):'')+`</div>`+
+  `<details class="card"><summary>Ajustar metas de carga horária do curso</summary><div class="row">${labels.map(([k,l])=>`<label class="muted">${l}<br><input type="number" value="${C[k]}" style="width:100px" onchange="S.cargas.${k}=+this.value||0;save();render()"></label>`).join('')}</div></details>`+
+  (S.cursos.length?`<div class="card"><h2>Disponíveis para cursar</h2>${prox.length?prox.map(c=>`<div class="row"><b>${esc(c.nome)}</b><span class="tag">${c.ch}h</span>${c.fase?`<span class="tag">Fase ${esc(c.fase)}</span>`:''}</div>`).join(''):'<p class="muted">Nenhuma disciplina pendente liberada.</p>'}</div>`:'');
+}
+function vDisc(){
+  const q=norm(qDisc),base=S.cursos.filter(c=>!q||norm([c.nome,c.cod,c.fase?'fase '+c.fase:'',(c.prereq||[]).join(' ')].join(' ')).includes(q));
+  const fases=[...new Set(base.map(c=>c.fase||'—'))].sort((a,b)=>a.localeCompare(b,'pt',{numeric:true}));
+  const list=fases.map(f=>{
+    const cs=base.filter(c=>(c.fase||'—')===f);
+    return `<h2 style="margin-top:16px">${f==='—'?'Sem fase definida':'Fase '+esc(f)} <span class="muted">· ${cs.reduce((a,c)=>a+c.ch,0)}h</span></h2>`+cs.map(c=>{
+      if(editId===c.id)return editForm(c);
+      const p=prereqOk(c),lock=!done(c)&&!p.ok;
+      return `<div class="disc ${done(c)?'ok':''} ${lock?'lock':''}"><div class="top"><div><b>${esc(c.nome)}</b> ${c.cod?`<span class="muted">${esc(c.cod)}</span>`:''}</div>
+      <div class="row" style="margin:0"><span class="tag">${c.ch}h</span>${c.ext?`<span class="tag">Extensão ${c.ext}h</span>`:''}${c.obrig===false?'<span class="tag">Optativa</span>':''}${lock?'<span class="tag w">Bloqueada</span>':''}
+      <select onchange="setSt('${c.id}',this.value)"><option value="pendente" ${c.status==='pendente'?'selected':''}>Pendente</option><option value="cursando" ${c.status==='cursando'?'selected':''}>Cursando</option><option value="concluida" ${done(c)?'selected':''}>Concluída</option></select>
+      <button class="g" onclick="editC('${c.id}')" title="Editar">✎</button><button class="g" onclick="delC('${c.id}')" title="Remover">✕</button></div></div>
+      ${c.prereq&&c.prereq.length?`<div class="muted">Pré-requisitos: ${c.prereq.map(esc).join(', ')}${lock?` · faltam: <b>${p.miss.map(esc).join(', ')}</b>`:''}</div>`:''}
+      ${c.ementa?`<details><summary class="muted">Ementa / conteúdo</summary><div class="muted">${esc(c.ementa)}</div></details>`:''}</div>`}).join('');
+  }).join('');
+  return `<div class="stk"><input id="qd" type="search" placeholder="🔍 Pesquisar disciplina, código, fase ou pré-requisito" value="${esc(qDisc)}" oninput="qSearch(this.value)" style="width:100%"></div>${q&&!base.length?'<p class="muted">Nenhuma disciplina encontrada.</p>':''}<div class="card"><h2>Adicionar disciplina</h2><div class="row">
+  <input id="nn" placeholder="Nome" style="flex:2;min-width:160px"><input id="nc" placeholder="Código" style="width:90px"><input id="nh" type="number" placeholder="Horas" style="width:90px"><input id="nf" placeholder="Fase" style="width:70px">
+  <input id="np" placeholder="Pré-requisitos (separe por vírgula)" style="flex:2;min-width:160px"><button class="b" onclick="addC()">Adicionar</button></div></div>`+(list||'<p class="muted">Nenhuma disciplina ainda.</p>');
+}
+let editId=null;
+function editForm(c){
+  return `<div class="disc" style="border-color:var(--pri)"><b>Editar disciplina</b>
+  <div class="row"><input id="en" value="${esc(c.nome)}" placeholder="Nome" style="flex:2;min-width:160px"><input id="ec" value="${esc(c.cod)}" placeholder="Código" style="width:90px"><input id="eh" type="number" value="${c.ch}" style="width:80px" title="Carga horária"><input id="ex" type="number" value="${c.ext||0}" style="width:80px" title="Horas de extensão"><input id="ef" value="${esc(c.fase)}" placeholder="Fase" style="width:70px"></div>
+  <div class="row"><input id="ep" value="${esc((c.prereq||[]).join(', '))}" placeholder="Pré-requisitos (separe por vírgula)" style="flex:1;min-width:200px"></div>
+  <textarea id="ee" placeholder="Ementa / conteúdo" style="min-height:60px">${esc(c.ementa)}</textarea>
+  <div class="row"><label><input type="checkbox" id="eo" ${c.obrig!==false?'checked':''}> Obrigatória</label><button class="b" onclick="saveC('${c.id}')">Salvar</button><button class="g" onclick="editId=null;render()">Cancelar</button></div></div>`;
+}
+window.editC=id=>{editId=id;render()};
+window.saveC=id=>{
+  const c=S.cursos.find(x=>x.id===id),nome=$('#en').value.trim(),ch=+$('#eh').value;
+  if(!nome||!ch)return;
+  if(nome!==c.nome)S.cursos.forEach(x=>{if(x.prereq)x.prereq=x.prereq.map(p=>p===c.nome?nome:p)});
+  Object.assign(c,{nome,cod:$('#ec').value.trim(),ch,ext:+$('#ex').value||0,fase:$('#ef').value.trim(),prereq:$('#ep').value.split(',').map(s=>s.trim()).filter(Boolean),ementa:$('#ee').value.trim(),obrig:$('#eo').checked});
+  editId=null;save();render();
+};
+window.addC=()=>{
+  const nome=$('#nn').value.trim(),ch=+$('#nh').value;if(!nome||!ch)return;
+  S.cursos.push({id:uid(),nome,cod:$('#nc').value.trim(),ch,fase:$('#nf').value.trim(),prereq:$('#np').value.split(',').map(s=>s.trim()).filter(Boolean),status:'pendente',obrig:true,ementa:''});
+  save();render()};
+window.setSt=(id,v)=>{S.cursos.find(c=>c.id===id).status=v;save();render()};
+window.delC=id=>{S.cursos=S.cursos.filter(c=>c.id!==id);save();render()};
+
+const ACT={comp:{t:'Atividades complementares',tipos:['Complementar','Extracurricular','Pesquisa','Monitoria']},ext:{t:'Atividades de extensão',tipos:['Projeto de extensão','Curso ou oficina','Evento','Voluntariado']}};
+function vAct(k){
+  const dst=certDraft.dest||k,t=totals(),cfg=ACT[k],list=S[k],meta=S.cargas[k],feito=k==='ext'?t.extTotal:t.comp;
+  const disc=k==='ext'?S.cursos.filter(c=>c.ext>0):[];
+  return `<div class="card"><div class="row"><div><div class="muted">${cfg.t}</div><div class="big">${feito}h / ${meta}h</div></div>
+  <div style="margin-left:auto"><span class="muted">Meta (h)</span> <input type="number" value="${meta}" style="width:80px" onchange="S.cargas.${k}=+this.value||0;save();render()"></div></div>${bar(pct(feito,meta))}
+  ${k==='ext'?`<div class="muted">Em disciplinas concluídas: ${t.extDisc}h · Atividades avulsas: ${t.extAct}h</div>`:''}</div>
+  ${disc.length?`<div class="card"><h2>Extensão dentro das disciplinas</h2>${disc.map(c=>`<div class="row"><span>${esc(c.nome)}</span><span class="tag">${c.ext}h</span><span class="tag ${done(c)?'p':''}">${done(c)?'Concluída':'Pendente'}</span></div>`).join('')}</div>`:''}
+  <div class="card"><h2>Nova atividade</h2>
+  <div class="row"><label class="b">📎 Enviar certificado (PDF)<input type="file" accept="application/pdf" class="hide" onchange="readCert(this.files[0],'${k}')"></label><span class="muted" id="cmsg">${certDraft.note?esc(certDraft.note):'Tentamos ler as horas do PDF e identificar se é extensão ou complementar; confira antes de salvar. Imagens: preencha manualmente.'}</span></div>
+  <div class="row"><input id="cd" placeholder="Descrição" value="${esc(certDraft.desc)}" style="flex:2;min-width:180px">
+  <input id="ch" type="number" placeholder="Horas" value="${esc(certDraft.horas)}" style="width:90px">
+  <select id="cdest" onchange="chDest(this.value)"><option value="comp" ${dst==='comp'?'selected':''}>Registrar em: Complementares</option><option value="ext" ${dst==='ext'?'selected':''}>Registrar em: Extensão</option></select><select id="ct">${ACT[dst].tipos.map(o=>`<option ${certDraft.tipo===o?'selected':''}>${o}</option>`).join('')}</select>
+  <button class="b" onclick="addAct('${k}')">Salvar</button></div></div>
+  <div class="card scroll"><table><tr><th>Atividade</th><th>Tipo</th><th>Horas</th><th>Origem</th><th></th></tr>
+  ${list.map(c=>`<tr><td>${esc(c.desc)}</td><td>${esc(c.tipo)}</td><td>${c.horas}h</td><td>${esc(c.origem)}</td><td><button class="g" onclick="delAct('${k}','${c.id}')">✕</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">Nada registrado.</td></tr>'}</table></div>`;
+}
+window.addAct=k=>{
+  const desc=$('#cd').value.trim(),horas=+$('#ch').value;if(!desc||!horas)return;
+  S[$('#cdest').value].push({id:uid(),desc,horas,tipo:$('#ct').value,origem:certDraft.origem||'Manual'});
+  certDraft={desc:'',horas:'',tipo:''};save();render()};
+window.delAct=(k,id)=>{S[k]=S[k].filter(c=>c.id!==id);save();render()};
+
+async function pdfText(file){
+  const buf=await file.arrayBuffer();
+  const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+  const all=[];
+  for(let i=1;i<=pdf.numPages;i++){
+    const tc=await (await pdf.getPage(i)).getTextContent();
+    const pg=[];let y=null,cur='',end=null,x0=0;
+    const flush=()=>{if(cur)pg.push({s:cur,y:i*10000-y,x0});cur='';end=null};
+    tc.items.forEach(it=>{if(!it.str.trim())return;const yy=Math.round(it.transform[5]),x=it.transform[4];
+      if(y!==null&&Math.abs(yy-y)>4)flush();
+      if(!cur)x0=x;
+      if(end!==null&&x-end>6)cur+=' | ';else if(cur)cur+=' ';
+      y=yy;cur+=it.str.trim();end=x+it.width});
+    flush();
+    const nx=pg.length?Math.min(...pg.map(l=>l.x0)):0;
+    pg.forEach(l=>{if(l.x0>nx+12)l.s='| '+l.s});
+    all.push(...pg);
+  }
+  const lines=all.map(l=>({s:l.s.replace(/\s+/g,' ').trim(),y:l.y})).filter(l=>l.s);
+  const text=lines.map(l=>l.s).join('\n');
+  window._pl={text,lines};
+  return text;
+}
+function classifyCert(tx){
+  const t=norm(tx);
+  const ext=['extensao','acao de extensao','projeto de extensao','programa de extensao','comunidade','voluntari','proex','mutirao','publico externo'];
+  const comp=['monitoria','seminario','congresso','simposio','workshop','minicurso','palestra','iniciacao cientifica','pesquisa','publicacao','semana academica','jornada','participacao em evento'];
+  const sc=l=>l.reduce((a,w)=>a+(t.includes(w)?(w==='extensao'?3:1):0),0);
+  const e=sc(ext)+sc(['extensao']),c=sc(comp);
+  if(!e&&!c)return{dest:'comp',note:'Não identifiquei se é extensão ou complementar. Escolha em "Registrar em" e confira as horas.'};
+  if(e>c)return{dest:'ext',note:'Parece ser atividade de extensão. Confira e ajuste se necessário.'};
+  return{dest:'comp',note:'Parece ser atividade complementar. Confira e ajuste se necessário.'};
+}
+window.chDest=d=>{certDraft.desc=$('#cd').value;certDraft.horas=$('#ch').value;certDraft.dest=d;certDraft.tipo='';render()};
+window.readCert=async (f,k)=>{
+  if(!f)return;const m=$('#cmsg');m.textContent='Lendo certificado…';
+  certDraft={desc:f.name.replace(/\.[^.]+$/,''),horas:'',tipo:ACT[k||'comp'].tipos[0],origem:'Certificado: '+f.name};
+  try{
+    const tx=await pdfText(f);
+    const h=tx.match(/(\d{1,3})\s*(?:\(.*?\)\s*)?(?:horas|hrs?|h)\b/i)||tx.match(/carga hor[aá]ria[^\d]{0,30}(\d{1,3})/i);
+    if(h)certDraft.horas=h[1];
+    const t=tx.match(/(?:curso|evento|workshop|palestra|minicurso|semin[aá]rio)[^\n]{0,80}/i);
+    if(t)certDraft.desc=t[0].trim();
+    const cl=classifyCert(tx);certDraft.dest=cl.dest;certDraft.note=cl.note;
+  }catch(e){}
+  render();
+};
+
+function vPpc(){
+  return `<div class="card"><h2>1. Envie o PPC</h2>
+  <div class="row"><label class="b">📄 Escolher PDF do PPC<input type="file" accept="application/pdf" class="hide" onchange="readPpc(this.files[0])"></label><span class="muted" id="pmsg"></span></div>
+  <p class="muted">Ou cole abaixo o trecho da matriz curricular. A leitura procura linhas como “Cálculo I 60h”, “Fase 2”, “Pré-requisito: …” e “Ementa: …”.</p>
+  <textarea id="ptx" placeholder="Fase 1&#10;Algoritmos 60h&#10;Pré-requisito: -"></textarea>
+  <div class="row"><button class="b" onclick="parsePpc()">Extrair disciplinas</button></div></div>
+  ${draft.length?`<div class="card"><h2>2. Revise (${draft.length} encontradas)</h2><p class="muted">Corrija o que precisar e desmarque o que não for disciplina.</p>
+  <div class="scroll"><table><tr><th></th><th>Fase</th><th>Nome</th><th>Horas</th><th>Pré-requisitos</th></tr>
+  ${draft.map((d,i)=>`<tr><td><input type="checkbox" ${d.on?'checked':''} onchange="draft[${i}].on=this.checked"></td>
+  <td><input style="width:50px" value="${esc(d.fase)}" onchange="draft[${i}].fase=this.value"></td>
+  <td><input value="${esc(d.nome)}" onchange="draft[${i}].nome=this.value"></td>
+  <td><input type="number" style="width:70px" value="${d.ch}" onchange="draft[${i}].ch=+this.value"></td>
+  <td><input value="${esc(d.prereq.join(', '))}" onchange="draft[${i}].prereq=this.value.split(',').map(s=>s.trim()).filter(Boolean)"></td></tr>`).join('')}</table></div>
+  <div class="row"><button class="b" onclick="confirmPpc()">Adicionar ao meu curso</button></div></div>`:''}`;
+}
+window.readPpc=async f=>{
+  if(!f)return;const m=$('#pmsg');m.textContent='Lendo PDF…';
+  try{const tx=await pdfText(f);m.textContent='Pronto: '+tx.split('\n').length+' linhas lidas.';$('#ptx').value=tx;parsePpc()}
+  catch(e){m.textContent='Não consegui ler o PDF. Cole o texto da matriz abaixo.'}
+};
+window.parsePpc=()=>{
+  const ta=$('#ptx').value;
+  const src=(window._pl&&window._pl.text===ta)?window._pl.lines:ta.split('\n').map((t,i)=>({s:t.trim(),y:i*10})).filter(l=>l.s);
+  const num=t=>/^\d{1,3}$/.test(t);
+  let fase='',obrig=true;const A=[],F=[];
+  const known=()=>A.map(a=>{const p=a.parts.find(q=>q.col==='n');return p?p.t:''}).filter(Boolean).sort((a,b)=>b.length-a.length);
+  for(const {s,y} of src){
+    const lead=/^\|/.test(s),l=s.replace(/^\|\s*/,'');
+    if(!l)continue;
+    if(/componentes?|disciplinas?/i.test(l)&&l.length<80&&/optativ/i.test(l)){obrig=false;continue}
+    if(/componentes?|disciplinas?/i.test(l)&&l.length<80&&/obrigat[óo]ri/i.test(l)){obrig=true;continue}
+    const sm=l.match(/^(\d{1,2})\s*[ªaºo°]?\s*(?:semestre|fase|m[oó]dulo|per[ií]odo)\b/i)||l.match(/^(?:semestre|fase|m[oó]dulo|per[ií]odo)\s*(\d{1,2})\b/i);
+    if(sm&&l.length<40){fase=sm[1];continue}
+    if(/^total\b/i.test(l)||/componente curricular|^ch total|pr[eé]-?requisito\s*\|/i.test(l)||(/^(horas|ead|extens[aã]o|ch)\b/i.test(l)&&l.includes('|')&&!/\d/.test(l)))continue;
+    let nums=[],head=[];
+    if(l.includes('|')||lead){
+      const c=l.split('|').map(t=>t.trim()).filter(Boolean);let k=c.length;
+      while(k>0&&num(c[k-1]))k--;
+      nums=c.slice(k).map(Number);head=c.slice(0,k);
+    }else{
+      const t=l.match(/^(.*?)((?:\s+\d{1,3}){2,3})$/);
+      if(t){
+        nums=t[2].trim().split(/\s+/).map(Number);let r=t[1];
+        const n=r.match(/^(.*?)\s*\bnenhum\b\.?$/i);
+        if(n){head=[n[1]]}
+        else{const pr=[];let go=true;
+          while(go){go=false;for(const kn of known()){if(r.length>kn.length&&r.toLowerCase().endsWith(kn.toLowerCase())){pr.unshift(kn);r=r.slice(0,-kn.length).replace(/[\s,;]+$/,'');go=true;break}}}
+          head=[r];if(pr.length)head.push(pr.join(' '))}
+      }else head=[l];
+    }
+    const nome=lead?'':(head[0]||''),pre=lead?head.join(' '):head.slice(1).join(' ');
+    if(nums.length){
+      const a={y,fase,obrig,nums,parts:[]};
+      if(nome)a.parts.push({y,col:'n',t:nome});
+      if(pre)a.parts.push({y,col:'p',t:pre});
+      A.push(a);
+    }else{
+      if(nome)F.push({y,col:'n',t:nome});
+      if(pre)F.push({y,col:'p',t:pre});
+    }
+  }
+  for(const f of F){let b=null,d=1e9;
+    for(const a of A){const dd=Math.abs(a.y-f.y);if(dd<d||(dd===d&&a.y<f.y)){d=dd;b=a}}
+    if(b&&d<=20)b.parts.push(f)}
+  draft=[];
+  for(const a of A){
+    a.parts.sort((p,q)=>p.y-q.y);
+    const nome=a.parts.filter(p=>p.col==='n').map(p=>p.t).join(' ').replace(/\s+/g,' ').trim();
+    const raw=a.parts.filter(p=>p.col==='p').map(p=>p.t).join(' ');
+    if(!nome)continue;
+    const n=a.nums.length,n3=n>=3;
+    draft.push({on:true,fase:a.fase,obrig:a.obrig,cod:'',nome,raw,ch:n3?a.nums[n-3]:a.nums[0],ead:n3?a.nums[n-2]:0,ext:n3?a.nums[n-1]:0,prereq:[],ementa:''});
+  }
+  const allN=[...new Set(draft.map(d=>d.nome))].sort((a,b)=>b.length-a.length);
+  const rx=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  draft.forEach(d=>{
+    let rest=d.raw.normalize('NFC').replace(/\b(?:nenhum|n[aã]o h[aá])\b\.?/gi,m=>'\u0001'.repeat(m.length));
+    const hit=[];
+    for(const n of allN){
+      if(n===d.nome)continue;
+      const re=new RegExp('(^|[^\\p{L}\\d])('+rx(n.normalize('NFC'))+')(?![\\p{L}\\d])','iu');
+      const m=re.exec(rest);
+      if(m){const i=m.index+m[1].length;hit.push([i,n]);rest=rest.slice(0,i)+'\u0001'.repeat(n.length)+rest.slice(i+n.length)}
+    }
+    rest.split(/[\u0001,;\/|]+|\s+e\s+/).map(t=>t.trim()).filter(t=>t.length>2).forEach(t=>hit.push([rest.indexOf(t),t]));
+    d.prereq=hit.sort((a,b)=>a[0]-b[0]).map(h=>h[1]);
+  });
+  if(!draft.length)return parsePpcOld();
+  const mm=$('#pmsg');if(mm)mm.textContent=draft.length+' disciplinas reconhecidas. Revise abaixo.';
+  render();
+};
+window.parsePpcOld=()=>{
+  const lines=$('#ptx').value.split('\n').map(l=>l.trim()).filter(Boolean);
+  let fase='',last=null;draft=[];
+  for(const l of lines){
+    let m=l.match(/^(\d{1,2})\s*[ªaºo°]?\s*(?:fase|semestre|m[oó]dulo|per[ií]odo)\b/i)||l.match(/^(?:fase|semestre|m[oó]dulo|per[ií]odo)\s*(\d{1,2})\b/i);
+    if(m&&l.length<40){fase=m[1];continue}
+    m=l.match(/^pr[eé]-?\s?requisitos?\s*:?\s*(.*)$/i);
+    if(m&&last){const v=m[1].trim();last.prereq=/^(-|—|nenhum|n[aã]o h[aá]|sem)/i.test(v)||!v?[]:v.split(/[,;]|\se\s/).map(s=>s.trim()).filter(Boolean);continue}
+    m=l.match(/^ementa\s*:?\s*(.*)$/i);
+    if(m&&last){last.ementa=m[1];continue}
+    m=l.match(/^(?:([A-Z]{2,6}\s?-?\d{2,4})\s+)?(.{4,80}?)\s+(\d{2,3})\s*(?:h\/a|horas?|hrs?|h)?\.?$/i);
+    if(m&&!/^(total|carga|aulas?|hora)/i.test(m[2])){
+      last={on:true,fase,cod:(m[1]||'').trim(),nome:m[2].replace(/[.\-–\s]+$/,''),ch:+m[3],prereq:[],ementa:''};draft.push(last);
+    }else if(last&&last.ementa&&l.length>25&&!/^\d/.test(l)){last.ementa+=' '+l}
+  }
+  if(!draft.length){const m=$('#pmsg');if(m)m.textContent='Nada reconhecido. Confira o formato ou adicione manualmente.'}
+  render();
+};
+window.confirmPpc=()=>{
+  draft.filter(d=>d.on&&d.nome&&d.ch).forEach(d=>S.cursos.push({id:uid(),nome:d.nome,cod:d.cod,ch:d.ch,fase:d.fase,prereq:d.prereq,ementa:d.ementa,ext:d.ext||0,ead:d.ead||0,status:'pendente',obrig:d.obrig!==false}));
+  draft=[];save();tab='disc';render();
+};
+const DIAS=['Seg','Ter','Qua','Qui','Sex','Sáb'];
+let tdraft={id:null,mat:'',cod:'',prof:'',codDisc:'',periodo:'',sala:'',vig:'',hcode:'',formula:'',slots:[],err:''},showAll=false;
+const tmin=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+const hue=k=>{let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))%360;return h};
+const slotTxt=x=>DIAS[x.dia]+' '+x.ini+'–'+x.fim;
+const newDraft=()=>({id:null,mat:'',cod:'',prof:'',codDisc:'',periodo:'',sala:'',vig:'',hcode:'',formula:'',slots:[],err:''});
+const PER={M:[['07:30','08:25'],['08:25','09:20'],['09:40','10:35'],['10:35','11:30']],T:[['13:30','14:25'],['14:25','15:20'],['15:40','16:35'],['16:35','17:30']],N:[['18:30','19:25'],['19:25','20:20'],['20:40','21:35'],['21:35','22:30']]};
+function parseCode(str){
+  const out=[];
+  for(const m of String(str).toUpperCase().matchAll(/([2-7])\s*([MTN])\s*([1-4]+)/g)){
+    const dia=+m[1]-2,ds=[...new Set(m[3].split('').map(Number))].sort();
+    let g=[ds[0]];
+    const push=()=>out.push({dia,ini:PER[m[2]][g[0]-1][0],fim:PER[m[2]][g[g.length-1]-1][1]});
+    for(let i=1;i<ds.length;i++){if(ds[i]===ds[i-1]+1)g.push(ds[i]);else{push();g=[ds[i]]}}
+    push();
+  }
+  return out;
+}
+function readF(){if(!$('#tm'))return;const d=tdraft;d.mat=$('#tm').value;d.cod=$('#tc').value;d.prof=$('#tp').value;d.codDisc=$('#tcd').value;d.periodo=$('#tpl').value;d.sala=$('#ts').value;d.hcode=$('#th').value;d.formula=$('#tfm').value}
+function vGrade(){
+  const groups={};
+  S.turmas.forEach(t=>{(groups[norm(t.mat)]=groups[norm(t.mat)]||[]).push(t)});
+  const sel=S.turmas.filter(t=>t.sel),shown=showAll?S.turmas:sel;
+  const conf=[],cs=new Set();
+  for(let i=0;i<sel.length;i++)for(let j=i+1;j<sel.length;j++)for(const a of sel[i].slots)for(const b of sel[j].slots)
+    if(a.dia===b.dia&&tmin(a.ini)<tmin(b.fim)&&tmin(b.ini)<tmin(a.fim)){conf.push(sel[i].mat+' ('+sel[i].cod+') × '+sel[j].mat+' ('+sel[j].cod+') — '+DIAS[a.dia]);cs.add(sel[i].id+a.dia+a.ini);cs.add(sel[j].id+b.dia+b.ini)}
+  let lo=7*60,hi=18*60;const all=shown.flatMap(t=>t.slots);
+  if(all.length){lo=Math.floor(Math.min(...all.map(x=>tmin(x.ini)))/60)*60;hi=Math.ceil(Math.max(...all.map(x=>tmin(x.fim)))/60)*60}
+  const PX=0.8,H=(hi-lo)*PX;
+  const hours=[];for(let m=lo;m<=hi;m+=60)hours.push(m);
+  const cols=DIAS.map((d,di)=>`<div><div class="dh">${d}</div><div class="db" style="height:${H}px;background-image:linear-gradient(var(--bd) 1px,transparent 1px);background-size:100% ${60*PX}px">`+
+    shown.flatMap(t=>t.slots.filter(x=>x.dia===di).map(x=>`<div class="blk ${t.sel?'':'opt'} ${cs.has(t.id+x.dia+x.ini)?'cf':''}" style="top:${(tmin(x.ini)-lo)*PX}px;height:${(tmin(x.fim)-tmin(x.ini))*PX-1}px;background:hsl(${hue(norm(t.mat))} 55% 38%)"><b>${esc(t.mat)}</b><br>${esc(t.cod)}${t.prof?' · '+esc(t.prof):''}<br>${x.ini}–${x.fim}${t.sala?' · '+esc(t.sala):''}</div>`)).join('')+`</div></div>`).join('');
+  const hcol=`<div><div class="dh">&nbsp;</div><div class="db" style="height:${H}px;border:0">${hours.map(m=>`<span class="hl" style="top:${(m-lo)*PX}px">${String(m/60)}h</span>`).join('')}</div></div>`;
+  const names=[...new Set(S.cursos.map(c=>c.nome))];
+  const d=tdraft;
+  const form=`<div class="card"><h2>${d.id?'Editar turma':'Nova turma'}</h2>
+  <details ${d.id?'':'open'}><summary class="muted">Colar dados da turma (copiados do sistema acadêmico)</summary>
+  <textarea id="tpaste" placeholder="Cole a linha da turma, por exemplo: CAB222C02 - CÁLCULO II - CAMPUS FLORIANÓPOLIS ... 2026.2 Turma 01 FABIANO CARLOS CIDRAL (80h) REGULAR ABERTA 4N34 5N12 (03/08/2026 - 22/12/2026) C115" style="min-height:70px"></textarea>
+  <div class="row"><button class="b" onclick="pasteT()">Preencher campos</button></div></details>
+  <div class="row"><input id="tm" list="dl" placeholder="Matéria" value="${esc(d.mat)}" style="flex:2;min-width:160px"><datalist id="dl">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+  <input id="tcd" placeholder="Cód. disciplina" value="${esc(d.codDisc)}" style="width:140px"><input id="tpl" placeholder="Período (2026.2)" value="${esc(d.periodo)}" style="width:130px"></div>
+  <div class="row"><input id="tc" placeholder="Turma (ex: 01)" value="${esc(d.cod)}" style="width:120px"><input id="tp" placeholder="Professor" value="${esc(d.prof)}" style="flex:1;min-width:150px"><input id="ts" placeholder="Sala" value="${esc(d.sala)}" style="width:90px"></div>
+  <div class="row"><input id="tfm" placeholder="Fórmula da média (opcional), ex.: (P1+P2+P3)/3" value="${esc(d.formula)}" style="flex:1;min-width:220px"></div>
+  <div class="row"><input id="th" placeholder="Horário (ex.: 4N34 5N12)" value="${esc(d.hcode)}" style="flex:1;min-width:180px"><button class="g" onclick="codeSlots()">Aplicar código</button></div>
+  <div class="muted">Dia: 2=Seg, 3=Ter, 4=Qua, 5=Qui, 6=Sex · Turno: M, T ou N · Aulas: 1 a 4. Ex.: 4N34 = quarta, 20:40–22:30.</div>
+  <div class="row"><span class="muted">Ou adicione manualmente:</span><select id="td">${DIAS.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select><input type="time" id="ti" value="08:00"><span class="muted">até</span><input type="time" id="tf" value="09:40"><button class="g" onclick="addSlot()">+ horário</button></div>
+  <div class="row">${d.slots.map((x,i)=>`<span class="tag p">${slotTxt(x)} <a style="cursor:pointer" onclick="rmSlot(${i})">✕</a></span>`).join('')||'<span class="muted">Nenhum horário ainda.</span>'}</div>
+  ${d.err?`<div class="muted" style="color:var(--warn)">${esc(d.err)}</div>`:''}
+  <div class="row"><button class="b" onclick="saveT()">Salvar turma</button>${d.id?'<button class="g" onclick="tdraft=newDraft();render()">Cancelar</button>':''}</div></div>`;
+  const list=Object.values(groups).map(g=>`<div class="card"><h2>${esc(g[0].mat)} <span class="muted">· ${g.length}/5 turmas</span></h2>`+g.map(t=>`<div class="disc ${t.sel?'ok':''}"><div class="top"><div><b>${esc(t.cod)}</b> · ${esc(t.prof||'Sem professor')}<div class="muted">${t.hcode?'<b>'+esc(t.hcode)+'</b> · ':''}${t.slots.map(slotTxt).join(', ')}</div><div class="muted">${[t.codDisc,t.periodo,t.sala&&'Sala '+t.sala,t.vig].filter(Boolean).map(esc).join(' · ')}</div>${mediaHtml(t)}</div>
+  <div class="row" style="margin:0"><button class="${t.sel?'b':'g'}" onclick="useT('${t.id}')">${t.sel?'Na grade ✓':'Usar na grade'}</button><button class="g" onclick="editT('${t.id}')" title="Editar">✎</button><button class="g" onclick="delT('${t.id}')" title="Remover">✕</button></div></div></div>`).join('')+`</div>`).join('');
+  return form+(conf.length?`<div class="warn"><b>Conflito de horário</b><br>${conf.map(esc).join('<br>')}</div>`:'')+
+  `<div class="card"><div class="row"><h2 style="margin:0">Grade semanal</h2><label class="muted" style="margin-left:auto"><input type="checkbox" ${showAll?'checked':''} onchange="showAll=this.checked;render()"> mostrar também as turmas não escolhidas</label></div>
+  ${shown.length?'':'<p class="muted">Cadastre turmas e escolha uma por matéria para montar a grade.</p>'}
+  <div class="scroll"><div class="wk">${hcol}${cols}</div></div></div>`+(list||'');
+}
+window.codeSlots=()=>{
+  readF();const sl=parseCode(tdraft.hcode);
+  if(!sl.length){tdraft.err='Código não reconhecido. Use o formato dia+turno+aulas, como 4N34.';return render()}
+  tdraft.err='';tdraft.slots=sl;tdraft.hcode=tdraft.hcode.toUpperCase();render();
+};
+window.pasteT=()=>{
+  readF();const t=$('#tpaste').value.replace(/\s+/g,' ').trim();if(!t)return;const d=tdraft;
+  let m=t.match(/\b([A-Z]{2,5}\d{3,4}[A-Z]?\d{0,2})\s*[-–]\s*(.+?)\s*[-–]\s*CAMPUS/i);
+  if(m){d.codDisc=m[1].toUpperCase();d.mat=m[2].trim()}
+  m=t.match(/\b(20\d{2}\.\d)\b/);if(m)d.periodo=m[1];
+  m=t.match(/Turma\s+(\S+)/i);if(m)d.cod=m[1];
+  m=t.match(/Turma\s+\S+\s+(.*\(\s*\d+\s*h\s*\))/i);
+  if(m)d.prof=m[1].replace(/\s*\(\s*\d+\s*h\s*\)\s*/gi,', ').replace(/[,\s]+$/,'').trim();
+  const codes=t.match(/\b[2-7][MTN][1-4]+\b/gi);
+  if(codes){d.hcode=codes.join(' ').toUpperCase();d.slots=parseCode(d.hcode)}
+  m=t.match(/\((\d{2}\/\d{2}\/\d{4})\s*[-–]\s*(\d{2}\/\d{2}\/\d{4})\)\s*(\S+)?/);
+  if(m){d.vig=m[1]+' – '+m[2];if(m[3])d.sala=m[3]}
+  d.err=codes?'':'Não encontrei o código de horário (ex.: 4N34). Preencha manualmente.';
+  render();
+};
+function evalExpr(str){
+  const t=str.match(/\d+\.?\d*|\.\d+|[()+\-*/]/g)||[];
+  if(t.join('')!==str.replace(/\s+/g,''))throw 0;
+  let i=0;
+  const pe=()=>{let v=pt();while(t[i]==='+'||t[i]==='-'){const o=t[i++],r=pt();v=o==='+'?v+r:v-r}return v};
+  const pt=()=>{let v=pf();while(t[i]==='*'||t[i]==='/'){const o=t[i++],r=pf();v=o==='*'?v*r:v/r}return v};
+  const pf=()=>{const x=t[i++];if(x==='-')return -pf();if(x==='+')return pf();if(x==='('){const v=pe();if(t[i++]!==')')throw 0;return v}if(x===undefined||!/^[\d.]/.test(x))throw 0;return parseFloat(x)};
+  const v=pe();if(i!==t.length)throw 0;return v;
+}
+function calcMedia(f,notas){
+  const re=/[A-Za-zÀ-ú_][A-Za-zÀ-ú_0-9]*/g;
+  const vars=[...new Set(f.match(re)||[])];let miss=false;
+  const ex=f.replace(/,/g,'.').replace(re,m=>{const n=parseFloat(String((notas||{})[m]??'').replace(',','.'));if(isNaN(n)){miss=true;return '0'}return '('+n+')'});
+  let val=null,err=false;
+  try{const v=evalExpr(ex);if(!isFinite(v))throw 0;if(!miss)val=v}catch(e){err=true}
+  return {vars,val,err};
+}
+function mediaHtml(t){
+  if(!t.formula)return '';
+  const c=calcMedia(t.formula,t.notas);
+  if(c.err&&!c.vars.length)return '<div class="muted">Fórmula inválida.</div>';
+  const mn=(t.minimo===undefined||t.minimo===''||isNaN(+t.minimo))?6:+t.minimo;
+  const nf=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2});
+  const nt=t.notas||{},has=v=>!isNaN(parseFloat(String(nt[v]??'').replace(',','.')));
+  const miss=c.vars.filter(v=>!has(v));
+  const fill=x=>{const o={};c.vars.forEach(v=>o[v]=has(v)?nt[v]:x);return calcMedia(t.formula,o).val};
+  const parc=fill(0);
+  let need=null;
+  if(miss.length){
+    if(parc!==null&&parc>=mn)need=0;
+    else if(!(fill(10)>=mn))need=Infinity;
+    else{let lo=0,hi=10;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(fill(m)>=mn)hi=m;else lo=m}need=Math.ceil(hi*100-1e-6)/100}
+  }
+  const ok=parc!==null&&parc>=mn;
+  const badge=ok?`<span class="tag p">${miss.length?'Média já garantida':'Na média'}</span>`:(miss.length?'':'<span class="tag w">Abaixo da média</span>');
+  const hint=v=>has(v)?'':`<span class="tag ${need===Infinity?'w':'p'}">${need===Infinity?'acima de 10':need===0?'já garantido':'mín. '+nf(need)}</span>`;
+  return `<div class="fm"><div class="muted">Média = ${esc(t.formula)}</div>
+  <div class="row" style="margin:4px 0 0">${c.vars.map(v=>`<label class="muted">${esc(v)} <input style="width:64px" inputmode="decimal" value="${esc((nt[v])??'')}" onchange="setNota('${t.id}','${esc(v)}',this.value)"> ${hint(v)}</label>`).join('')}</div>
+  <div class="row" style="margin:4px 0 0"><b>${miss.length?'Média parcial':'Média final'}: ${parc===null?'—':nf(parc)}</b>${badge}<label class="muted" style="margin-left:auto">Média mínima <input style="width:56px" inputmode="decimal" value="${esc(String(mn).replace('.',','))}" onchange="setMin('${t.id}',this.value)"></label></div>
+  ${miss.length?`<div class="muted">A média parcial conta as notas que faltam como 0. ${need===Infinity?'Mesmo tirando 10 nas notas que faltam, não chega à média mínima.':'O mínimo de cada nota que falta supõe a mesma nota em todas elas.'}</div>`:''}</div>`;
+}
+window.setMin=(id,v)=>{const t=S.turmas.find(x=>x.id===id);let n=parseFloat(String(v).replace(',','.'));if(isNaN(n))n=6;t.minimo=n;save();render()};
+window.setNota=(id,v,val)=>{const t=S.turmas.find(x=>x.id===id);t.notas=t.notas||{};t.notas[v]=val;save();render()};
+window.addSlot=()=>{
+  readF();const ini=$('#ti').value,fim=$('#tf').value;
+  if(!ini||!fim||tmin(ini)>=tmin(fim)){tdraft.err='O horário final precisa ser depois do inicial.';return render()}
+  tdraft.err='';tdraft.slots.push({dia:+$('#td').value,ini,fim});render();
+};
+window.rmSlot=i=>{readF();tdraft.slots.splice(i,1);render()};
+window.saveT=()=>{
+  readF();const d=tdraft,mat=d.mat.trim(),cod=d.cod.trim();
+  if(!d.slots.length&&d.hcode.trim())d.slots=parseCode(d.hcode);
+  if(d.formula.trim()){const vs=calcMedia(d.formula,{}).vars;if(!vs.length||calcMedia(d.formula,Object.fromEntries(vs.map(v=>[v,1]))).err){d.err='Fórmula inválida. Use variáveis, números e + - * / ( ), por exemplo (P1+P2+P3)/3.';return render()}}
+  if(!mat||!cod||!d.slots.length){d.err='Informe a matéria, o código da turma e ao menos um horário.';return render()}
+  const grp=S.turmas.filter(t=>norm(t.mat)===norm(mat)&&t.id!==d.id);
+  if(grp.length>=5){d.err='Cada matéria aceita no máximo 5 turmas.';return render()}
+  const obj={id:d.id||uid(),mat,cod,prof:d.prof.trim(),codDisc:d.codDisc.trim(),periodo:d.periodo.trim(),sala:d.sala.trim(),vig:d.vig||'',hcode:d.hcode.trim().toUpperCase(),slots:d.slots,formula:d.formula.trim(),notas:{}};
+  if(d.id){const t=S.turmas.find(x=>x.id===d.id);obj.sel=t.sel;obj.notas=t.notas||{};S.turmas[S.turmas.indexOf(t)]=obj}
+  else{obj.sel=!grp.some(t=>t.sel);S.turmas.push(obj)}
+  tdraft=newDraft();save();render();
+};
+window.editT=id=>{const t=S.turmas.find(x=>x.id===id);tdraft={...newDraft(),...t,slots:t.slots.map(x=>({...x})),err:''};render();scrollTo(0,0)};
+window.delT=id=>{S.turmas=S.turmas.filter(t=>t.id!==id);if(tdraft.id===id)tdraft=newDraft();save();render()};
+window.useT=id=>{
+  const t=S.turmas.find(x=>x.id===id);
+  if(t.sel)t.sel=false;else{S.turmas.forEach(o=>{if(norm(o.mat)===norm(t.mat))o.sel=false});t.sel=true}
+  save();render();
+};
+let authMode='login',authErr='',authEmail='',delStep=false,fails={};
+function resetUI(){tab='painel';draft=[];certDraft={desc:'',horas:'',tipo:''};tdraft=newDraft();showAll=false;editId=null;delStep=false;qDisc=''}
+function vAuth(){
+  const reg=authMode==='reg',legacy=lsGet(KEY)&&!lsGet(LKEY),act=reg?'doReg()':'doLogin()';
+  return `<div class="card" style="max-width:420px;margin:24px auto"><h2>${reg?'Criar conta':'Entrar'}</h2>
+  <div class="row"><input id="ae" type="email" autocomplete="username" placeholder="E-mail institucional (@aluno.ifsc.edu.br)" value="${esc(authEmail)}" style="width:100%"></div>
+  <div class="row"><input id="ap" type="password" autocomplete="${reg?'new-password':'current-password'}" placeholder="Senha${reg?' (mínimo 8 caracteres)':''}" style="width:100%" onkeydown="if(event.key==='Enter')${act}"></div>
+  ${reg?`<div class="row"><input id="ap2" type="password" autocomplete="new-password" placeholder="Repita a senha" style="width:100%" onkeydown="if(event.key==='Enter')doReg()"></div>${legacy?'<label class="muted"><input type="checkbox" id="al" checked> Trazer para esta conta os dados que já estavam salvos neste aparelho</label><br>':''}`:''}
+  <label class="muted"><input type="checkbox" id="ar" checked> Manter conectado neste aparelho</label>
+  ${authErr?`<div style="color:var(--warn);margin-top:6px">${esc(authErr)}</div>`:''}
+  <div class="row"><button class="b" onclick="${act}">${reg?'Criar conta':'Entrar'}</button><button class="g" onclick="authEmail=$('#ae').value;authMode='${reg?'login':'reg'}';authErr='';render()">${reg?'Já tenho conta':'Criar conta'}</button></div>
+  <p class="muted">Cada conta guarda os dados separados. Contas e dados ficam salvos neste aparelho, sem servidor: para levar seus dados a outro aparelho, use o backup na aba Conta.</p></div>`;
+}
+function authFail(m){authErr=m;authEmail=($('#ae')||{}).value||authEmail;render()}
+function startSession(email,remember,legacy){
+  loadUser(email,legacy);lsDel(SKEY);lsDel(SKEY,sessionStorage);lsSet(SKEY,email,remember?localStorage:sessionStorage);
+  authErr='';authEmail='';resetUI();render();
+}
+window.doReg=async()=>{
+  const email=$('#ae').value.trim().toLowerCase(),pw=$('#ap').value,pw2=$('#ap2').value,rem=$('#ar').checked,lg=$('#al')&&$('#al').checked;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return authFail('Informe um e-mail válido.');
+  if(pw.length<8)return authFail('A senha precisa ter pelo menos 8 caracteres.');
+  if(pw!==pw2)return authFail('As senhas não são iguais.');
+  if(!(window.crypto&&crypto.subtle))return authFail('Este navegador não permite criar contas com segurança. Use uma versão atual do Chrome, Edge, Firefox ou Safari.');
+  const acc=lsGet(AKEY)||{};
+  if(acc[email])return authFail('Já existe uma conta com este e-mail neste aparelho. Entre com ela.');
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  acc[email]={salt:b64(salt),hash:b64(await hashPw(pw,salt))};
+  if(!lsSet(AKEY,acc))return authFail('Não foi possível salvar a conta (armazenamento do navegador indisponível).');
+  if(lg)lsSet(LKEY,true);
+  startSession(email,rem,lg);
+};
+window.doLogin=async()=>{
+  const email=$('#ae').value.trim().toLowerCase(),pw=$('#ap').value,rem=$('#ar').checked;
+  const f=fails[email]||{n:0,t:0};
+  if(f.n>=5&&Date.now()<f.t)return authFail('Muitas tentativas. Aguarde '+Math.ceil((f.t-Date.now())/1000)+' segundos.');
+  const a=(lsGet(AKEY)||{})[email];let ok=false;
+  if(a&&window.crypto&&crypto.subtle){
+    const h=await hashPw(pw,unb(a.salt)),g=unb(a.hash);
+    ok=h.length===g.length&&h.every((v,i)=>v===g[i]);
+  }
+  if(!ok){fails[email]={n:f.n+1,t:Date.now()+30000};return authFail('E-mail ou senha incorretos.')}
+  fails[email]=null;startSession(email,rem,false);
+};
+window.logout=()=>{save();user=null;S=DEF();lsDel(SKEY);lsDel(SKEY,sessionStorage);resetUI();render()};
+function vConta(){
+  return `<div class="card"><h2>Conta</h2><p>Conectado como <b>${esc(user)}</b></p><p class="muted">Contas cadastradas neste aparelho: <b>${Object.keys(lsGet(AKEY)||{}).length}</b></p><button class="b" onclick="logout()">Sair</button></div>
+  <div class="card"><h2>Backup dos dados</h2><p class="muted">Copie o texto abaixo e guarde onde preferir. Para usar em outro aparelho, crie a conta lá, entre e cole o texto em "Restaurar". O backup não contém a senha.</p>
+  <textarea id="bk" readonly onclick="this.select()">${esc(JSON.stringify(S))}</textarea>
+  <div class="row"><button class="b" onclick="copyBk()">Copiar backup</button><span class="muted" id="bkm"></span></div>
+  <h2 style="margin-top:14px">Restaurar</h2><textarea id="rs" placeholder="Cole aqui o backup"></textarea>
+  <div class="row"><button class="b" onclick="restoreBk()">Restaurar (substitui os dados atuais)</button><span class="muted" id="rsm"></span></div></div>
+  <div class="card"><h2>Excluir conta</h2><p class="muted">Remove esta conta e todos os seus dados deste aparelho. Não dá para desfazer.</p>
+  ${delStep?'<button class="b" style="background:#c0392b" onclick="delAcct()">Confirmar exclusão</button> <button class="g" onclick="delStep=false;render()">Cancelar</button>':'<button class="g" onclick="delStep=true;render()">Excluir conta</button>'}</div>`;
+}
+window.copyBk=async()=>{
+  const t=$('#bk');t.select();let ok=false;
+  try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(e2){}}
+  $('#bkm').textContent=ok?'Copiado!':'Selecione o texto e copie manualmente.';
+};
+window.restoreBk=()=>{
+  try{const o=JSON.parse($('#rs').value);if(!o||!Array.isArray(o.cursos))throw 0;S=normS(o);save();resetUI();tab='conta';render();$('#rsm').textContent='Dados restaurados.'}
+  catch(e){$('#rsm').textContent='Backup inválido.'}
+};
+window.delAcct=()=>{
+  const acc=lsGet(AKEY)||{};delete acc[user];lsSet(AKEY,acc);lsDel(KEY+':'+user);
+  user=null;S=DEF();lsDel(SKEY);lsDel(SKEY,sessionStorage);resetUI();render();
+};
+let qDisc='';
+window.qSearch=v=>{qDisc=v;render();const i=$('#qd');if(i){i.focus();i.setSelectionRange(v.length,v.length)}};
+let sideOn=false;
+addEventListener('scroll',()=>{
+  const y=window.scrollY||document.documentElement.scrollTop||0,t=$('#tabs');
+  if(!sideOn&&user&&y>140){t.style.minHeight=t.offsetHeight+'px';sideOn=true;document.body.classList.add('side')}
+  else if(sideOn&&(y<50||!user)){sideOn=false;document.body.classList.remove('side');t.style.minHeight=''}
+},{passive:true});
+{const se=lsGet(SKEY,sessionStorage)||lsGet(SKEY);if(se&&(lsGet(AKEY)||{})[se])loadUser(se,false)}
+render();
+</script>
+</body>
+</html>
